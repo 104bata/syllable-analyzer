@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>音節分解ツール — コペル英会話</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #faf9f6;
+    --white: #ffffff;
+    --navy: #1b2d4f;
+    --navy-mid: #2e4a7a;
+    --accent: #3b6fcc;
+    --accent-soft: #e8eef8;
+    --accent-mid: #b8cef5;
+    --text: #1a1f2e;
+    --muted: #6b7492;
+    --border: #e2e5ef;
+    --result-stripe: #f5f7fd;
+    --green: #2a9d6e;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--navy);
+    padding: 0 40px;
+    display: flex;
+    align-items: stretch;
+    min-height: 64px;
+  }
+  .header-inner {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    gap: 20px;
+  }
+  .school-pill {
+    background: var(--accent);
+    color: white;
+    font-family: 'Fraunces', serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    padding: 7px 18px;
+    border-radius: 100px;
+    white-space: nowrap;
+  }
+  .header-title {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: rgba(255,255,255,0.55);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .header-right {
+    margin-left: auto;
+    font-size: 12px;
+    color: rgba(255,255,255,0.35);
+    letter-spacing: 0.04em;
+  }
+
+  /* ── HERO BAND ── */
+  .hero-band {
+    background: linear-gradient(135deg, var(--navy-mid) 0%, var(--navy) 100%);
+    padding: 44px 40px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-band::after {
+    content: '';
+    position: absolute;
+    right: -60px; top: -60px;
+    width: 280px; height: 280px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(59,111,204,0.25), transparent 70%);
+    pointer-events: none;
+  }
+  .hero-band h1 {
+    font-family: 'Fraunces', serif;
+    font-size: 34px;
+    font-weight: 700;
+    color: white;
+    line-height: 1.2;
+    margin-bottom: 10px;
+    max-width: 520px;
+  }
+  .hero-band h1 em {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--accent-mid);
+  }
+  .hero-band p {
+    font-size: 14px;
+    color: rgba(255,255,255,0.6);
+    line-height: 1.7;
+    max-width: 500px;
+  }
+
+  /* ── MAIN ── */
+  main {
+    flex: 1;
+    max-width: 860px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 40px 24px 60px;
+  }
+
+  /* ── INPUT CARD ── */
+  .input-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 32px;
+    margin-bottom: 28px;
+    box-shadow: 0 2px 12px rgba(27,45,79,0.06);
+  }
+  .card-eyebrow {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+  textarea {
+    width: 100%;
+    min-height: 108px;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    padding: 14px 16px;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(59,111,204,0.12);
+  }
+  textarea::placeholder { color: #b0b8cc; }
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  button { cursor: pointer; font-family: 'DM Sans', sans-serif; border: none; transition: all 0.18s; }
+  .btn-analyze {
+    background: var(--accent);
+    color: white;
+    font-size: 15px;
+    font-weight: 500;
+    padding: 12px 28px;
+    border-radius: 10px;
+    box-shadow: 0 3px 10px rgba(59,111,204,0.28);
+    letter-spacing: 0.01em;
+  }
+  .btn-analyze:hover { background: #2d5ab5; transform: translateY(-1px); box-shadow: 0 5px 14px rgba(59,111,204,0.38); }
+  .btn-clear {
+    background: transparent;
+    color: var(--muted);
+    font-size: 14px;
+    padding: 12px 18px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+  }
+  .btn-clear:hover { color: var(--text); border-color: var(--muted); }
+  .hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin-left: auto;
+  }
+
+  /* ── RESULTS ── */
+  .results { display: none; }
+  .results.visible { display: block; animation: fadeUp 0.3s ease; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 32px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 12px rgba(27,45,79,0.05);
+  }
+
+  /* summary */
+  .summary-row {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .stat {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    background: var(--accent-soft);
+    padding: 16px 22px;
+    border-radius: 12px;
+    border: 1px solid var(--accent-mid);
+  }
+  .stat-num {
+    font-family: 'Fraunces', serif;
+    font-size: 40px;
+    color: var(--accent);
+    line-height: 1;
+    font-weight: 700;
+  }
+  .stat-label { font-size: 13px; color: var(--muted); }
+
+  /* table */
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  thead th {
+    text-align: left;
+    padding: 9px 14px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 2px solid var(--border);
+  }
+  tbody td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:nth-child(even) td { background: var(--result-stripe); }
+  tbody tr:hover td { background: var(--accent-soft); }
+  .col-word { font-weight: 500; color: var(--navy); }
+  .col-syllables {
+    font-family: monospace;
+    font-size: 14px;
+    color: var(--accent);
+    letter-spacing: 0.04em;
+  }
+  .col-count {
+    font-weight: 600;
+    color: var(--navy-mid);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* chain */
+  .chain-text {
+    font-family: monospace;
+    font-size: 16px;
+    color: var(--navy);
+    letter-spacing: 0.05em;
+    line-height: 1.9;
+    word-break: break-all;
+    padding: 18px 20px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-mid);
+    border-radius: 10px;
+    margin-bottom: 14px;
+  }
+  .btn-copy {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    color: var(--muted);
+    font-size: 13px;
+    padding: 8px 18px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .btn-copy:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-copy.copied { border-color: var(--green); color: var(--green); }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 20px;
+    font-size: 12px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    background: var(--white);
+    letter-spacing: 0.03em;
+  }
+
+  @media (max-width:600px) {
+    header { padding: 0 16px; }
+    .hero-band { padding: 28px 20px; }
+    .hero-band h1 { font-size: 26px; }
+    main { padding: 24px 14px 40px; }
+    .input-card, .result-card { padding: 20px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="school-pill">コペル英会話</div>
+    <div class="header-title">Syllable Analyzer</div>
+    <div class="header-right">ログイン不要 · 完全無料</div>
+  </div>
+</header>
+
+<div class="hero-band">
+  <h1>英文の音節を<br><em>瞬時に</em>分解する</h1>
+  <p>英文を入力すると、各単語を音節（シラブル）単位に自動分解します。<br>発音・リズム・イントネーション学習にご活用ください。</p>
+</div>
+
+<main>
+  <div class="input-card">
+    <div class="card-eyebrow">英文を入力</div>
+    <textarea id="input" placeholder="例: An assembly line process was instituted to ensure an efficient workflow."></textarea>
+    <div class="btn-row">
+      <button class="btn-analyze" onclick="analyze()">🔍 音節に分解する</button>
+      <button class="btn-clear" onclick="clearAll()">クリア</button>
+      <span class="hint">Ctrl + Enter でも実行できます</span>
+    </div>
+  </div>
+
+  <div class="results" id="results">
+
+    <div class="result-card">
+      <div class="card-eyebrow">分析サマリー</div>
+      <div class="summary-row">
+        <div class="stat">
+          <span class="stat-num" id="total-words">0</span>
+          <span class="stat-label">単語</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num" id="total-syllables">0</span>
+          <span class="stat-label">合計音節数</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-card">
+      <div class="card-eyebrow">音節分解テーブル</div>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:28%">単語</th>
+            <th>音節分解</th>
+            <th style="width:80px;text-align:center">音節数</th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+
+    <div class="result-card">
+      <div class="card-eyebrow">連結表示（中黒区切り）</div>
+      <div class="chain-text" id="chain-display"></div>
+      <button class="btn-copy" id="copy-btn" onclick="copyChain()">📋 クリップボードにコピー</button>
+    </div>
+
+  </div>
+</main>
+
+<footer>コペル英会話 — Syllable Analyzer &nbsp;|&nbsp; ブラウザ内で完結・通信なし・ログイン不要・同時利用可</footer>
+
+<script>
+// ── 辞書（頻出語・難語） ──
+const DICT = {
+  the:['the'],a:['a'],i:['i'],an:['an'],
+  was:['was'],were:['were'],are:['are'],is:['is'],
+  be:['be'],been:['been'],have:['have'],has:['has'],
+  had:['had'],do:['do'],does:['does'],did:['did'],
+  to:['to'],in:['in'],on:['on'],at:['at'],
+  it:['it'],its:['its'],'if':['if'],or:['or'],
+  and:['and'],but:['but'],not:['not'],no:['no'],
+  so:['so'],up:['up'],us:['us'],we:['we'],
+  he:['he'],me:['me'],my:['my'],by:['by'],
+  go:['go'],one:['one'],two:['two'],
+  for:['for'],from:['from'],with:['with'],
+  this:['this'],that:['that'],they:['they'],them:['them'],
+  their:['their'],there:['there'],when:['when'],what:['what'],
+  which:['which'],who:['who'],how:['how'],
+  through:['through'],though:['though'],thought:['thought'],
+  brought:['brought'],bought:['bought'],caught:['caught'],
+  taught:['taught'],light:['light'],night:['night'],
+  right:['right'],might:['might'],fight:['fight'],
+  eight:['eight'],weight:['weight'],great:['great'],
+  break:['break'],speak:['speak'],steak:['steak'],
+  line:['line'],time:['time'],name:['name'],came:['came'],
+  made:['made'],make:['make'],take:['take'],lake:['lake'],
+  life:['life'],like:['like'],wife:['wife'],
+  home:['home'],hope:['hope'],note:['note'],more:['more'],
+  use:['use'],used:['used'],rule:['rule'],
+  sure:['sure'],pure:['pure'],cure:['cure'],
+  ensure:['en','sure'],insure:['in','sure'],
+  being:['be','ing'],doing:['do','ing'],going:['go','ing'],
+  having:['hav','ing'],making:['mak','ing'],taking:['tak','ing'],
+  process:['pro','cess'],processes:['pro','cess','es'],
+  assembly:['as','sem','bly'],efficient:['ef','fi','cient'],
+  efficiency:['ef','fi','cien','cy'],workflow:['work','flow'],
+  instituted:['in','sti','tut','ed'],institute:['in','sti','tute'],
+  institution:['in','sti','tu','tion'],
+  every:['ev','ery'],everyone:['ev','ery','one'],everything:['ev','ery','thing'],
+  people:['peo','ple'],simple:['sim','ple'],little:['lit','tle'],
+  middle:['mid','dle'],handle:['han','dle'],single:['sin','gle'],
+  table:['ta','ble'],able:['a','ble'],enable:['en','a','ble'],
+  stable:['sta','ble'],cable:['ca','ble'],
+  over:['o','ver'],under:['un','der'],after:['af','ter'],
+  before:['be','fore'],between:['be','tween'],about:['a','bout'],
+  above:['a','bove'],across:['a','cross'],along:['a','long'],
+  around:['a','round'],against:['a','gainst'],
+  because:['be','cause'],become:['be','come'],begin:['be','gin'],
+  behind:['be','hind'],below:['be','low'],beside:['be','side'],
+  beyond:['be','yond'],
+  another:['an','oth','er'],together:['to','geth','er'],
+  however:['how','ev','er'],whatever:['what','ev','er'],
+  wherever:['wher','ev','er'],whenever:['when','ev','er'],
+  language:['lan','guage'],sentence:['sen','tence'],
+  important:['im','por','tant'],different:['dif','ferent'],
+  beautiful:['beau','ti','ful'],natural:['nat','u','ral'],
+  national:['na','tion','al'],possible:['pos','si','ble'],
+  personal:['per','son','al'],several:['sev','er','al'],
+  general:['gen','er','al'],special:['spe','cial'],
+  social:['so','cial'],local:['lo','cal'],vocal:['vo','cal'],
+  total:['to','tal'],mental:['men','tal'],central:['cen','tral'],
+  whether:['wheth','er'],weather:['weath','er'],
+  either:['ei','ther'],neither:['nei','ther'],
+  other:['oth','er'],mother:['moth','er'],father:['fa','ther'],
+  brother:['broth','er'],sister:['sis','ter'],
+  water:['wa','ter'],matter:['mat','ter'],better:['bet','ter'],
+  letter:['let','ter'],center:['cen','ter'],enter:['en','ter'],
+  winter:['win','ter'],number:['num','ber'],member:['mem','ber'],
+  remember:['re','mem','ber'],october:['oc','to','ber'],
+  november:['no','vem','ber'],december:['de','cem','ber'],
+  september:['sep','tem','ber'],
+  system:['sys','tem'],problem:['prob','lem'],
+  program:['pro','gram'],item:['i','tem'],often:['of','ten'],
+  open:['o','pen'],happen:['hap','pen'],broken:['bro','ken'],
+  spoken:['spo','ken'],chosen:['cho','sen'],frozen:['fro','zen'],
+  garden:['gar','den'],button:['but','ton'],cotton:['cot','ton'],
+  bottom:['bot','tom'],custom:['cus','tom'],
+  freedom:['free','dom'],kingdom:['king','dom'],random:['ran','dom'],
+  government:['gov','ern','ment'],development:['de','vel','op','ment'],
+  management:['man','age','ment'],environment:['en','vi','ron','ment'],
+  information:['in','for','ma','tion'],
+  communication:['com','mu','ni','ca','tion'],
+  international:['in','ter','na','tion','al'],
+  technology:['tech','nol','o','gy'],education:['ed','u','ca','tion'],
+  experience:['ex','pe','ri','ence'],opportunity:['op','por','tu','ni','ty'],
+  performance:['per','for','mance'],individual:['in','di','vid','u','al'],
+  community:['com','mu','ni','ty'],situation:['sit','u','a','tion'],
+  relationship:['re','la','tion','ship'],application:['ap','pli','ca','tion'],
+  understanding:['un','der','stand','ing'],understand:['un','der','stand'],
+  pronunciation:['pro','nun','ci','a','tion'],
+  vocabulary:['vo','cab','u','lar','y'],
+  conversation:['con','ver','sa','tion'],
+  pronunciation:['pro','nun','ci','a','tion'],
+  syllable:['syl','la','ble'],syllables:['syl','la','bles'],
+  english:['eng','lish'],japanese:['jap','a','nese'],
+  student:['stu','dent'],students:['stu','dents'],
+  teacher:['teach','er'],teachers:['teach','ers'],
+  practice:['prac','tice'],learning:['learn','ing'],
+  language:['lan','guage'],grammar:['gram','mar'],
+  listening:['lis','ten','ing'],speaking:['speak','ing'],
+  reading:['read','ing'],writing:['writ','ing'],
+  question:['ques','tion'],questions:['ques','tions'],
+  answer:['an','swer'],answers:['an','swers'],
+  example:['ex','am','ple'],examples:['ex','am','ples'],
+};
+
+const VOWELS = new Set(['a','e','i','o','u','y']);
+const DIGRAPHS = ['ea','ee','oa','ou','ai','ay','ey','oi','oo','ie','ue','ui','ew','ow','au','aw','ei','eu'];
+const ONSETS = ['str','spl','spr','scr','thr','bl','br','ch','cl','cr','dr','fl','fr','gl','gr','ph','pl','pr','sc','sh','sk','sl','sm','sn','sp','st','sw','th','tr','tw','wh','wr'];
+
+function getVowelPos(word) {
+  const pos = [];
+  let i = 0;
+  while (i < word.length) {
+    if (VOWELS.has(word[i])) {
+      if (i < word.length-1 && DIGRAPHS.includes(word[i]+word[i+1])) {
+        pos.push({start:i, end:i+2}); i+=2; continue;
+      }
+      pos.push({start:i, end:i+1});
+    }
+    i++;
+  }
+  return pos;
+}
+
+function algorithmSplit(word) {
+  const vpos = getVowelPos(word);
+  if (vpos.length <= 1) return [word];
+  const splits = [0];
+  for (let i = 1; i < vpos.length; i++) {
+    const prev = vpos[i-1], curr = vpos[i];
+    const between = word.slice(prev.end, curr.start);
+    if (!between.length) continue;
+    if (between.length === 1) { splits.push(curr.start); continue; }
+    let sp = prev.end + 1;
+    for (const o of ONSETS) {
+      if (between.endsWith(o) && between.length > o.length) {
+        sp = prev.end + (between.length - o.length); break;
+      }
+    }
+    splits.push(sp);
+  }
+  let result = [];
+  for (let i = 0; i < splits.length; i++) {
+    const s = word.slice(splits[i], splits[i+1] || word.length);
+    if (s) result.push(s);
+  }
+  // Merge trailing silent 'e'
+  if (result.length > 1 && result[result.length-1] === 'e') {
+    result[result.length-2] += 'e'; result.pop();
+  }
+  return result.filter(Boolean);
+}
+
+function syllabify(word) {
+  const clean = word.replace(/[^a-zA-Z'-]/g,'');
+  if (!clean) return [word];
+  const lower = clean.toLowerCase();
+  return DICT[lower] || algorithmSplit(lower);
+}
+
+// ── ANALYZE ──
+function analyze() {
+  const raw = document.getElementById('input').value.trim();
+  if (!raw) return;
+
+  const tokens = raw.match(/[a-zA-Z'-]+|[^a-zA-Z\s]+|\s+/g) || [];
+  const words = [];
+  for (const tok of tokens) {
+    if (!/[a-zA-Z]/.test(tok)) continue;
+    const clean = tok.replace(/[^a-zA-Z'-]/g,'');
+    if (!clean) continue;
+    const syl = syllabify(clean);
+    words.push({ display: tok, syllables: syl });
+  }
+  if (!words.length) return;
+
+  // Table
+  const tbody = document.getElementById('table-body');
+  tbody.innerHTML = '';
+  words.forEach(w => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="col-word">${w.display}</td>
+      <td class="col-syllables">${w.syllables.join(' · ')}</td>
+      <td class="col-count" style="text-align:center">${w.syllables.length}</td>`;
+    tbody.appendChild(tr);
+  });
+
+  // Chain & summary
+  document.getElementById('chain-display').textContent =
+    words.flatMap(w => w.syllables).join(' · ');
+  document.getElementById('total-words').textContent = words.length;
+  document.getElementById('total-syllables').textContent =
+    words.reduce((s,w) => s + w.syllables.length, 0);
+
+  const el = document.getElementById('results');
+  el.classList.add('visible');
+  el.scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+function clearAll() {
+  document.getElementById('input').value = '';
+  document.getElementById('results').classList.remove('visible');
+}
+
+function copyChain() {
+  const text = document.getElementById('chain-display').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = '✅ コピーしました';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = '📋 クリップボードにコピー';
+      btn.classList.remove('copied');
+    }, 2200);
+  });
+}
+
+document.getElementById('input').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) analyze();
+});
+</script>
+</body>
+</html>
